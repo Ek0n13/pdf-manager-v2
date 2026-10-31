@@ -84,10 +84,10 @@ function RightPanel({
     [currentRow]
   )
 
-  // no idea why adding "min-h-0" to the parent div works
+  // Fill the parent's available height before applying size containment to the viewport.
   return (
-    <div className="min-h-0 w-full flex flex-col">
-      <div className="m-1 p-2 border-2 rounded-md text-center text-lg font-bold bg-gray-50">
+    <div className="min-h-0 w-full flex-1 flex flex-col">
+      <div className="shrink-0 m-1 p-2 border-2 rounded-md text-center text-lg font-bold bg-gray-50">
         <pre className="truncate">{parentDir}</pre>
         <div className="divide-x-2 flex justify-center">
           <div className="px-2 overflow-hidden">
@@ -113,41 +113,43 @@ function RightPanel({
       </div>
       <ScrollAreaCustom
         removeHighlight={removeHighlight}
-        className="h-full w-full p-2 flex-1 overflow-hidden"
+        className="min-h-0 w-full p-2 flex-1 overflow-hidden **:data-[slot=scroll-area-viewport]:[container-type:size]"
       >
+        {/* The last wrapper fills the viewport so its row can scroll all the way to the top. */}
         {pdfList?.map((dir) => (
-          <div
-            key={dir.fullPath}
-            ref={(node) => {
-              if (!node) pdfRefs.current.delete(dir.path)
-              else pdfRefs.current.set(dir.path, node)
-            }}
-            className="py-2 pl-1 min-w-0 flex justify-between truncate transition-colors duration-300"
-          >
-            <RenameFunc dirs={dir} reloadPdfList={reloadPdfList} />
-            <div className="text-blue-600 flex gap-2 text-xl">
-              <PdfDialog
-                fileName={dir.path}
-                filePath={dir.fullPath}
-                dialogContainer={dialogContainer}
-                pdfBtnOnClick={() => {
-                  handlePdfBtnClicked(dir.path)
-                }}
-              />
-              <button
-                type="button"
-                className="cursor-pointer text-shadow-xs hover:text-blue-500"
-                onClick={() => handleSaveUserLastPlayed(dir.path)}
-              >
-                <i className="fa-solid fa-floppy-disk" />
-              </button>
-              <button
-                type="button"
-                className="cursor-pointer text-shadow-xs hover:text-blue-500"
-                onClick={() => handleDeleteFile(dir)}
-              >
-                <i className="fa-solid fa-trash-can" />
-              </button>
+          <div key={dir.fullPath} className="last:min-h-[100cqh]">
+            <div
+              ref={(node) => {
+                if (!node) pdfRefs.current.delete(dir.path)
+                else pdfRefs.current.set(dir.path, node)
+              }}
+              className="py-2 pl-1 min-w-0 flex justify-between truncate transition-colors duration-300"
+            >
+              <RenameFunc dirs={dir} reloadPdfList={reloadPdfList} />
+              <div className="text-blue-600 flex gap-2 text-xl">
+                <PdfDialog
+                  fileName={dir.path}
+                  filePath={dir.fullPath}
+                  dialogContainer={dialogContainer}
+                  pdfBtnOnClick={() => {
+                    handlePdfBtnClicked(dir.path)
+                  }}
+                />
+                <button
+                  type="button"
+                  className="cursor-pointer text-shadow-xs hover:text-blue-500"
+                  onClick={() => handleSaveUserLastPlayed(dir.path)}
+                >
+                  <i className="fa-solid fa-floppy-disk" />
+                </button>
+                <button
+                  type="button"
+                  className="cursor-pointer text-shadow-xs hover:text-blue-500"
+                  onClick={() => handleDeleteFile(dir)}
+                >
+                  <i className="fa-solid fa-trash-can" />
+                </button>
+              </div>
             </div>
           </div>
         ))}
