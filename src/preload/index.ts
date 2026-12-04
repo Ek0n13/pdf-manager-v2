@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import type { PathFullPath, User, UserLastPlayed } from '../shared/types'
+import type { PathFullPath, UpdateStatus, User, UserLastPlayed } from '../shared/types'
 // import type { EffectUser } from '../main/oracleapi-effect/barrel'
 
 // Custom APIs for renderer
@@ -10,6 +10,15 @@ export const api = {
   windowMaximize: (): void => ipcRenderer.send('window:maximize'),
   windowClose: (): void => ipcRenderer.send('window:close'),
   isMaximized: (): Promise<boolean> => ipcRenderer.invoke('window:is-maximized'),
+
+  getUpdateStatus: (): Promise<UpdateStatus> => ipcRenderer.invoke('update:get-status'),
+  onUpdateStatusChanged: (callback: (status: UpdateStatus) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, status: UpdateStatus): void =>
+      callback(status)
+    ipcRenderer.on('update:status-changed', listener)
+    return () => ipcRenderer.removeListener('update:status-changed', listener)
+  },
+  confirmUpdateRestart: (): Promise<void> => ipcRenderer.invoke('update:confirm-restart'),
 
   onMaximize: (callback: () => void) => ipcRenderer.on('window:on-maximize', callback),
   onUnmaximize: (callback: () => void) => ipcRenderer.on('window:on-unmaximize', callback),

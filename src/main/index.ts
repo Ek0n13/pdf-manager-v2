@@ -103,7 +103,7 @@ const readyFunction = (): void => {
   loadRuntimeEnv()
   registerPdfProtocol()
   createWindow()
-  initAutoUpdate()
+  initAutoUpdate(() => mainWindow)
 
   const basicCtxMenu = Menu.buildFromTemplate([
     { role: 'copy' },

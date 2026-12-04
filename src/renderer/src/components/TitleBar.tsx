@@ -1,8 +1,30 @@
 import { CSSProperties, useCallback, useEffect, useState } from 'react'
 import icon from '@renderer/assets/icon.png'
+import type { UpdateStatus } from '../../../shared/types'
 
 function TitleBar(): React.JSX.Element {
   const [isWindowMaximized, setIsWindowMaximized] = useState<boolean>(false)
+  const [updateStatus, setUpdateStatus] = useState<UpdateStatus>('idle')
+
+  useEffect(() => {
+    let useInitialStatus = true
+    const unsubscribe = window.api.onUpdateStatusChanged((status) => {
+      useInitialStatus = false
+      setUpdateStatus(status)
+    })
+
+    window.api
+      .getUpdateStatus()
+      .then((status) => {
+        if (useInitialStatus) setUpdateStatus(status)
+      })
+      .catch(console.error)
+
+    return () => {
+      useInitialStatus = false
+      unsubscribe()
+    }
+  }, [])
 
   useEffect(() => {
     window.api.isMaximized().then(setIsWindowMaximized)
@@ -43,6 +65,27 @@ function TitleBar(): React.JSX.Element {
         className="h-full flex pointer-events-auto"
         style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
       >
+        {updateStatus === 'downloading' && (
+          <div
+            className="flex w-10 items-center justify-center"
+            role="status"
+            title="Downloading update"
+          >
+            <i className="fa-solid fa-spinner motion-safe:animate-spin" aria-hidden="true" />
+            <span className="sr-only">Downloading update</span>
+          </div>
+        )}
+        {updateStatus === 'ready' && (
+          <button
+            type="button"
+            className="w-10 cursor-pointer text-emerald-300 hover:bg-neutral-600"
+            aria-label="Restart to update"
+            title="Restart to update"
+            onClick={() => window.api.confirmUpdateRestart().catch(console.error)}
+          >
+            <i className="fa-solid fa-rotate" aria-hidden="true" />
+          </button>
+        )}
         <button className="px-3 hover:bg-neutral-400" onClick={handleWindowMinimize}>
           <i className="fa-solid fa-window-minimize" />
         </button>
