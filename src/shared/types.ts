@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+export type UpdateStatus = 'idle' | 'downloading' | 'ready'
+
 export type PathFullPath = {
   path: string
   fullPath: string

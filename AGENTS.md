@@ -22,6 +22,7 @@
 - Prettier enforces single quotes, no semicolons, 100-char lines.
 - ESLint uses Electron Toolkit + React/React Hooks recommendations.
 - Prefer `PascalCase` for React components and `camelCase` for functions and vars.
+- Prefer the simplest change that meets the request. Reuse existing code where it fits, and avoid speculative configuration or single-use abstractions that obscure the logic.
 
 ## Testing Guidelines
 - No automated test runner is configured in `package.json`.
