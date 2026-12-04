@@ -1,4 +1,5 @@
 import { CSSProperties, useCallback, useEffect, useState } from 'react'
+import { Toaster, toast } from 'sonner'
 import icon from '@renderer/assets/icon.png'
 import type { UpdateStatus } from '../../../shared/types'
 
@@ -27,6 +28,12 @@ function TitleBar(): React.JSX.Element {
   }, [])
 
   useEffect(() => {
+    if (updateStatus === 'ready') {
+      toast('Update available', { id: 'update-ready' })
+    }
+  }, [updateStatus])
+
+  useEffect(() => {
     window.api.isMaximized().then(setIsWindowMaximized)
 
     window.api.onMaximize(() => setIsWindowMaximized(true))
@@ -51,7 +58,7 @@ function TitleBar(): React.JSX.Element {
   return (
     <div
       data-titlebar="true"
-      className="relative h-8 flex justify-between bg-neutral-800 text-white z-9999"
+      className="relative h-8 shrink-0 flex justify-between bg-neutral-800 text-white z-9999"
       style={{ WebkitAppRegion: 'drag' } as CSSProperties}
     >
       <div
@@ -99,6 +106,14 @@ function TitleBar(): React.JSX.Element {
         <button className="px-3 hover:bg-red-400" onClick={handleWindowClose}>
           <i className="fa-solid fa-xmark" />
         </button>
+      </div>
+      <div className="absolute inset-x-0 top-full">
+        <Toaster
+          position="top-right"
+          offset={8}
+          mobileOffset={8}
+          style={{ position: 'absolute', WebkitAppRegion: 'no-drag' } as CSSProperties}
+        />
       </div>
     </div>
   )
