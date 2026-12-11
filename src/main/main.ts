@@ -1,5 +1,5 @@
 import { dialog, shell } from 'electron'
-import { readdir, rename } from 'fs/promises'
+import { opendir, readdir, rename } from 'fs/promises'
 import { statSync, existsSync } from 'fs'
 import { dirname, extname, format, join, parse } from 'path'
 import { tryCatch } from './tools'
@@ -71,18 +71,28 @@ export async function chooseDirectory(): Promise<string | null> {
 
 export async function getSubDirectories(parentDirectory: string): Promise<PathFullPath[] | null> {
   try {
-    const [data, error] = await tryCatch(() => readdir(parentDirectory))
-    if (error) throw new Error(`${error}`)
+    const [entries] = await tryCatch(() => readdir(parentDirectory, { withFileTypes: true }))
+    if (!entries) {
+      await dialog.showMessageBox({
+        type: 'warning',
+        title: 'Unable to list subfolders',
+        message: 'The selected folder could not be read. It may be protected or unavailable.'
+      })
+      return []
+    }
 
-    const filteredData = data?.filter((v) => statSync(join(parentDirectory, v)).isDirectory())
-    if (filteredData?.length === 0) throw new Error('No sub folders found.')
+    const result: PathFullPath[] = []
+    for (const entry of entries) {
+      if (!entry.isDirectory() && !entry.isSymbolicLink()) continue
 
-    const result = filteredData?.map((v) => ({
-      path: v,
-      fullPath: join(parentDirectory, v)
-    }))
-
-    return result ?? null
+      const fullPath = join(parentDirectory, entry.name)
+      const [, error] = await tryCatch(async () => {
+        const directory = await opendir(fullPath)
+        await directory.close()
+      })
+      if (!error) result.push({ path: entry.name, fullPath })
+    }
+    return result
   } catch (error) {
     errorDialog(`${error}`)
     return null
