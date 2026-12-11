@@ -88,7 +88,9 @@ function RightPanel({
   return (
     <div className="min-h-0 w-full flex-1 flex flex-col">
       <div className="shrink-0 m-1 p-2 border-2 rounded-md text-center text-lg font-bold bg-gray-50">
-        <pre className="truncate">{parentDir}</pre>
+        <pre dir="rtl" className="truncate">
+          <bdi dir="ltr">{parentDir}</bdi>
+        </pre>
         <div className="divide-x-2 flex justify-center">
           <div className="px-2 overflow-hidden">
             <pre className="truncate">
@@ -113,7 +115,7 @@ function RightPanel({
       </div>
       <ScrollAreaCustom
         removeHighlight={removeHighlight}
-        className="min-h-0 w-full p-2 flex-1 overflow-hidden **:data-[slot=scroll-area-viewport]:[container-type:size]"
+        className="min-h-0 w-full p-2 flex-1 overflow-hidden **:data-[slot=scroll-area-viewport]:@container-[size]"
       >
         {/* The last wrapper fills the viewport so its row can scroll all the way to the top. */}
         {pdfList?.map((dir) => (

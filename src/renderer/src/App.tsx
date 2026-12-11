@@ -96,7 +96,7 @@ function App(): React.JSX.Element {
           <div className={`flex-2 rounded-e-md ${stdContainerClasses}`}>
             {currentPdfList.length > 0 && (
               <RightPanel
-                parentDir={currentParentDirectory}
+                parentDir={currentPdfDirectory}
                 pdfList={currentPdfList}
                 reloadPdfList={reloadPdfList}
                 dialogContainer={nonTitleBarArea}
