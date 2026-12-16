@@ -3,22 +3,15 @@ import path from 'node:path'
 import fs from 'node:fs'
 import dotenv from 'dotenv'
 
+export function runtimeEnvPath(): string {
+  return app.isPackaged ? path.join(app.getPath('userData'), '.env') : path.resolve('.env')
+}
+
 export function loadRuntimeEnv(): void {
-  // In dev, load the project .env (optional)
-  if (!app.isPackaged) {
-    dotenv.config()
-    return
-  }
-
-  // In production, load a .env located in userData (per-machine config)
-  const envPath = path.join(app.getPath('userData'), '.env')
-
-  if (fs.existsSync(envPath)) {
+  const envPath = runtimeEnvPath()
+  if (!app.isPackaged || fs.existsSync(envPath)) {
     dotenv.config({ path: envPath })
   } else {
-    // Optional: create a template so users/admins know what to put there
-    fs.writeFileSync(envPath, 'ORACLE_USER=\nORACLE_PW=\nORACLE_CONN_STR=\n', {
-      encoding: 'utf-8'
-    })
+    fs.writeFileSync(envPath, 'ORACLE_USER=\nORACLE_PW=\nORACLE_CONN_STR=\nYOUTUBE_API_KEY=\n')
   }
 }

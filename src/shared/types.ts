@@ -2,6 +2,15 @@ import { z } from 'zod'
 
 export type UpdateStatus = 'idle' | 'downloading' | 'ready'
 
+export type YouTubeVideo = {
+  id: string
+  title: string
+  channel: string
+  duration: string
+}
+
+export type YouTubeSearchResult = { videos: YouTubeVideo[] } | { error: string }
+
 export type PathFullPath = {
   path: string
   fullPath: string

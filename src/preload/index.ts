@@ -1,7 +1,13 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import { tryCatch } from '../shared/tryCatch'
-import type { PathFullPath, UpdateStatus, User, UserLastPlayed } from '../shared/types'
+import type {
+  PathFullPath,
+  UpdateStatus,
+  User,
+  UserLastPlayed,
+  YouTubeSearchResult
+} from '../shared/types'
 // import type { EffectUser } from '../main/oracleapi-effect/barrel'
 
 // Custom APIs for renderer
@@ -40,6 +46,12 @@ export const api = {
     ipcRenderer.invoke('get-pdf-bytes', filePath),
   ytSearchFilename: async (fileName: string): Promise<void> =>
     ipcRenderer.invoke('yt:search-filename', fileName),
+  searchYouTubeVideos: async (fileName: string): Promise<YouTubeSearchResult> => {
+    const [result] = await tryCatch<YouTubeSearchResult>(() =>
+      ipcRenderer.invoke('yt:search-videos', fileName)
+    )
+    return result ?? { error: 'Could not start YouTube search. Please try again.' }
+  },
   renameFile: async (oldFilePath: string, newFileName: string): Promise<void> => {
     const [, error] = await tryCatch(() =>
       ipcRenderer.invoke('file:rename', oldFilePath, newFileName)

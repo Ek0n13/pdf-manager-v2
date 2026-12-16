@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, ipcMain, Menu } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, Menu, session } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
@@ -22,6 +22,7 @@ import { customHandle, customOn } from './tools'
 import { registerPdfProtocol } from './pdf'
 import { initAutoUpdate } from './autoUpdate'
 import { loadRuntimeEnv } from './env'
+import { searchYouTubeVideos } from './youtube'
 
 let mainWindow: BrowserWindow | null = null
 let isPdfOpen = false
@@ -87,8 +88,19 @@ function createWindow(): void {
 }
 
 const readyFunction = (): void => {
-  // Set app user model id for windows
-  electronApp.setAppUserModelId('com.electron')
+  const appId = 'com.ekon13.pdfmanagerv2' // Matches electron-builder.yml
+  electronApp.setAppUserModelId(appId)
+
+  // Packaged file:// pages lack the app identity required by YouTube embeds.
+  session.defaultSession.webRequest.onBeforeSendHeaders(
+    { urls: ['https://www.youtube.com/embed/*'] },
+    ({ resourceType, requestHeaders, webContentsId }, callback) => {
+      if (resourceType === 'subFrame' && webContentsId === mainWindow?.webContents.id) {
+        requestHeaders.Referer = `https://${appId}/`
+      }
+      callback({ requestHeaders })
+    }
+  )
 
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
@@ -155,6 +167,12 @@ const readyFunction = (): void => {
   customHandle('get-pdf-list', getPdfList)
   // customHandle('get-pdf-bytes', getPdfBytes)
   customHandle('yt:search-filename', ytSearchFilename)
+  ipcMain.handle('yt:search-videos', (event, fileName: unknown) => {
+    if (!mainWindow || event.senderFrame !== mainWindow.webContents.mainFrame || !isPdfOpen) {
+      return { error: 'Open a PDF to search YouTube.' }
+    }
+    return searchYouTubeVideos(fileName)
+  })
   customHandle('file:rename', renameFile)
   customHandle('file:delete', deleteFile)
   customHandle('db:get-users', dbGetUsers)
