@@ -26,26 +26,16 @@ function RightPanel({
 
   const handleSaveUserLastPlayed = useCallback(
     async (lastPlayed: string) => {
-      try {
-        const actionHappened = await window.api.dbSaveUserLastPlayed(currentUserId, lastPlayed)
-        if (actionHappened) setCurrentUserLastPlayed(lastPlayed)
-      } catch (error) {
-        console.error(error)
-        return
-      }
+      const saved = await window.api.dbSaveUserLastPlayed(currentUserId, lastPlayed)
+      if (saved) setCurrentUserLastPlayed(lastPlayed)
     },
     [currentUserId]
   )
 
   const handleDeleteFile = useCallback(
     async (pathFullPath: PathFullPath) => {
-      try {
-        const actionHappened = await window.api.deleteFile(pathFullPath)
-        if (actionHappened) reloadPdfList()
-      } catch (error) {
-        console.error(error)
-        return
-      }
+      const deleted = await window.api.deleteFile(pathFullPath)
+      if (deleted) await reloadPdfList()
     },
     [reloadPdfList]
   )

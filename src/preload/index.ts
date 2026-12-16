@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import { tryCatch } from '../shared/tryCatch'
 import type { PathFullPath, UpdateStatus, User, UserLastPlayed } from '../shared/types'
 // import type { EffectUser } from '../main/oracleapi-effect/barrel'
 
@@ -39,10 +40,19 @@ export const api = {
     ipcRenderer.invoke('get-pdf-bytes', filePath),
   ytSearchFilename: async (fileName: string): Promise<void> =>
     ipcRenderer.invoke('yt:search-filename', fileName),
-  renameFile: async (oldFilePath: string, newFileName: string): Promise<void> =>
-    ipcRenderer.invoke('file:rename', oldFilePath, newFileName),
-  deleteFile: async (pathFullPath: PathFullPath): Promise<boolean> =>
-    ipcRenderer.invoke('file:delete', pathFullPath),
+  renameFile: async (oldFilePath: string, newFileName: string): Promise<void> => {
+    const [, error] = await tryCatch(() =>
+      ipcRenderer.invoke('file:rename', oldFilePath, newFileName)
+    )
+    if (error !== null) console.error(error)
+  },
+  deleteFile: async (pathFullPath: PathFullPath): Promise<boolean> => {
+    const [deleted, error] = await tryCatch<boolean>(() =>
+      ipcRenderer.invoke('file:delete', pathFullPath)
+    )
+    if (error !== null) console.error(error)
+    return deleted ?? false
+  },
   dbGetUsers: async (): Promise<User[] | null> => ipcRenderer.invoke('db:get-users'),
   // dbGetUsers: async (): Promise<EffectUser[] | null> => ipcRenderer.invoke('db:get-users'),
   dbGetUserLastPlayed: async (userId: User['ID']): Promise<UserLastPlayed | null> =>
@@ -50,7 +60,13 @@ export const api = {
   dbSaveUserLastPlayed: async (
     userId: UserLastPlayed['ID'],
     lastPlayed: UserLastPlayed['LAST_PLAYED']
-  ): Promise<boolean> => ipcRenderer.invoke('db:save-user-last-played', userId, lastPlayed),
+  ): Promise<boolean> => {
+    const [saved, error] = await tryCatch<boolean>(() =>
+      ipcRenderer.invoke('db:save-user-last-played', userId, lastPlayed)
+    )
+    if (error !== null) console.error(error)
+    return saved ?? false
+  },
   dbAddUser: async (userName: User['NAME']): Promise<boolean> =>
     ipcRenderer.invoke('db:add-user', userName),
   dbDeleteUser: async (userId: User['ID']): Promise<boolean> =>

@@ -2,16 +2,13 @@ import { dialog, shell } from 'electron'
 import { opendir, readdir, rename } from 'fs/promises'
 import { statSync, existsSync } from 'fs'
 import { dirname, extname, format, join, parse } from 'path'
-import { tryCatch } from './tools'
+import { tryCatch } from '../shared/tryCatch'
 import type { PathFullPath, User, UserLastPlayed } from '../shared/types'
 import {
   addUserApi,
   deleteUserApi,
-  // getUserLastPlayed,
   getUserLastPlayedApi,
-  // getUsers,
   getUsersApi,
-  // saveUserLastPlayed,
   saveUserLastPlayedApi
 } from './oracledb'
 import { exec } from 'child_process'
@@ -46,31 +43,19 @@ export function promptDialog(msg: string): boolean {
 }
 
 export async function chooseDirectory(): Promise<string | null> {
-  try {
-    const [data, error] = await tryCatch(() =>
-      dialog.showOpenDialog({
-        properties: ['openDirectory']
-      })
-    )
-
-    if (data?.canceled) return null
-
-    if (error) throw new Error(`${error}`)
-
-    const result = data?.filePaths
-
-    if (!result || result.length === 0) throw new Error(`No folder found or chosen.`)
-    if (result.length > 1) throw new Error(`Choose only 1 folder.`)
-
-    return result[0]
-  } catch (error) {
-    errorDialog(`${error}`)
-    return null
-  }
+  const [directory, error] = await tryCatch(async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({ properties: ['openDirectory'] })
+    if (canceled) return null
+    if (filePaths.length === 0) throw new Error('No folder found or chosen.')
+    if (filePaths.length > 1) throw new Error('Choose only 1 folder.')
+    return filePaths[0]
+  })
+  if (error !== null) errorDialog(String(error))
+  return directory
 }
 
 export async function getSubDirectories(parentDirectory: string): Promise<PathFullPath[] | null> {
-  try {
+  const [directories, error] = await tryCatch(async () => {
     const [entries] = await tryCatch(() => readdir(parentDirectory, { withFileTypes: true }))
     if (!entries) {
       await dialog.showMessageBox({
@@ -86,45 +71,32 @@ export async function getSubDirectories(parentDirectory: string): Promise<PathFu
       if (!entry.isDirectory() && !entry.isSymbolicLink()) continue
 
       const fullPath = join(parentDirectory, entry.name)
-      const [, error] = await tryCatch(async () => {
+      const [, openError] = await tryCatch(async () => {
         const directory = await opendir(fullPath)
         await directory.close()
       })
-      if (!error) result.push({ path: entry.name, fullPath })
+      if (openError === null) result.push({ path: entry.name, fullPath })
     }
     return result
-  } catch (error) {
-    errorDialog(`${error}`)
-    return null
-  }
+  })
+  if (error !== null) errorDialog(String(error))
+  return directories
 }
 
 export async function getPdfList(directory: string): Promise<PathFullPath[] | null> {
-  try {
-    const [data, error] = await tryCatch(() => readdir(directory))
-    if (error) throw new Error(`${error}`)
-
-    const filteredData = data?.filter((v) => v.endsWith('.pdf'))
-    if (filteredData?.length === 0) throw new Error('No files found.')
-
-    const result = filteredData?.map((v) => ({
-      path: v,
-      fullPath: join(directory, v)
-    }))
-
-    return result ?? null
-  } catch (error) {
-    errorDialog(`${error}`)
-    return null
-  }
+  const [files, error] = await tryCatch(async () => {
+    const entries = await readdir(directory)
+    const pdfs = entries.filter((name) => name.endsWith('.pdf'))
+    if (pdfs.length === 0) throw new Error('No files found.')
+    return pdfs.map((name) => ({ path: name, fullPath: join(directory, name) }))
+  })
+  if (error !== null) errorDialog(String(error))
+  return files
 }
 
 export async function openLocalPath(filePath: string): Promise<void> {
-  try {
-    await shell.openPath(filePath)
-  } catch (error) {
-    errorDialog(`${error}`)
-  }
+  const [, error] = await tryCatch(() => shell.openPath(filePath))
+  if (error !== null) errorDialog(String(error))
 }
 
 // export async function getPdfBytes(filePath: string): Promise<Uint8Array> {
@@ -142,7 +114,7 @@ export async function ytSearchFilename(fileName: string): Promise<void> {
     'msedge.exe'
   )
 
-  try {
+  const [, error] = await tryCatch(async () => {
     const fileNameNoExt = parse(fileName).name.trim()
     const searchString = fileNameNoExt
       .replace(/&/g, '%26')
@@ -164,19 +136,18 @@ export async function ytSearchFilename(fileName: string): Promise<void> {
         title: 'Confirm Action'
       })
 
-      if (result === 0) shell.openExternal(url)
+      if (result === 0) await shell.openExternal(url)
 
       return
     }
 
     exec(`"${msedgePath}" "${url}"`)
-  } catch (error) {
-    errorDialog(`${error}`)
-  }
+  })
+  if (error !== null) errorDialog(String(error))
 }
 
 export async function renameFile(oldFilePath: string, newFileName: string): Promise<void> {
-  try {
+  const [, error] = await tryCatch(async () => {
     const isFile = statSync(oldFilePath).isFile()
     if (!isFile) throw new Error('Path is not a file')
 
@@ -184,13 +155,12 @@ export async function renameFile(oldFilePath: string, newFileName: string): Prom
     const extension = extname(oldFilePath)
     const newFileNameExt = format({ name: newFileName, ext: extension })
     await rename(oldFilePath, join(parentDir, newFileNameExt))
-  } catch (error) {
-    errorDialog(`${error}`)
-  }
+  })
+  if (error !== null) errorDialog(String(error))
 }
 
 export async function deleteFile(pathFullPath: PathFullPath): Promise<boolean> {
-  try {
+  const [deleted, error] = await tryCatch(async () => {
     const { path, fullPath } = pathFullPath
     const isFile = statSync(fullPath).isFile()
     if (!isFile) throw new Error('Path is not a file')
@@ -200,23 +170,15 @@ export async function deleteFile(pathFullPath: PathFullPath): Promise<boolean> {
 
     await shell.trashItem(fullPath)
     return true
-  } catch (error) {
-    errorDialog(`${error}`)
-    return false
-  }
+  })
+  if (error !== null) errorDialog(String(error))
+  return deleted ?? false
 }
 
 export async function dbGetUsers(): Promise<User[] | null> {
-  try {
-    // const [data, error] = await tryCatch(() => getUsers())
-    const [data, error] = await tryCatch(() => getUsersApi())
-    if (error) throw new Error(`${error}`)
-
-    return data
-  } catch (error) {
-    errorDialog(`${error}`)
-    return null
-  }
+  const [users, error] = await tryCatch(getUsersApi)
+  if (error !== null) errorDialog(String(error))
+  return users
 }
 
 export async function dbFetchUsers() {
@@ -231,50 +193,33 @@ export async function dbFetchUsers() {
 }
 
 export async function dbGetUserLastPlayed(userId: User['ID']): Promise<UserLastPlayed | null> {
-  try {
-    // const [data, error] = await tryCatch(() => getUserLastPlayed(userId))
-    const [data, error] = await tryCatch(() => getUserLastPlayedApi(userId))
-    if (error) throw new Error(`${error}`)
-
-    return data
-  } catch (error) {
-    errorDialog(`${error}`)
-    return null
-  }
+  const [lastPlayed, error] = await tryCatch(() => getUserLastPlayedApi(userId))
+  if (error !== null) errorDialog(String(error))
+  return lastPlayed
 }
 
 export async function dbSaveUserLastPlayed(
   userId: UserLastPlayed['ID'],
   lastPlayed: UserLastPlayed['LAST_PLAYED']
 ): Promise<boolean> {
-  try {
-    const result = promptDialog('Save last played?')
-    if (!result) return false
-
-    // await saveUserLastPlayed(userId, lastPlayed)
+  const [saved, error] = await tryCatch(async () => {
+    if (!promptDialog('Save last played?')) return false
     await saveUserLastPlayedApi(userId, lastPlayed)
     return true
-  } catch (error) {
-    errorDialog(`${error}`)
-    return false
-  }
+  })
+  if (error !== null) errorDialog(String(error))
+  return saved ?? false
 }
 
 export async function dbAddUser(userName: User['NAME']): Promise<void> {
-  try {
-    await tryCatch(() => addUserApi(userName))
-  } catch (error) {
-    errorDialog(`${error}`)
-  }
+  const [, error] = await tryCatch(() => addUserApi(userName))
+  if (error !== null) errorDialog(String(error))
 }
 
 export async function dbDeleteUser(userId: User['ID']): Promise<void> {
-  try {
-    const result = promptDialog('Are you sure you want to delete this user?')
-    if (!result) return
-
-    await tryCatch(() => deleteUserApi(userId))
-  } catch (error) {
-    errorDialog(`${error}`)
-  }
+  const [, error] = await tryCatch(async () => {
+    if (!promptDialog('Are you sure you want to delete this user?')) return
+    await deleteUserApi(userId)
+  })
+  if (error !== null) errorDialog(String(error))
 }

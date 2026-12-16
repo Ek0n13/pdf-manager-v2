@@ -18,15 +18,9 @@ function RenameFunc({
   const [currentNewName, setCurrentNewName] = useState<string>(oldName)
 
   const handleRenameFile = useCallback(async () => {
-    try {
-      const trimmedNewName = currentNewName.trim()
-      await window.api.renameFile(dirs.fullPath, trimmedNewName)
-    } catch (error) {
-      console.error(error)
-    } finally {
-      setRenameDialogOpen(false)
-      reloadPdfList()
-    }
+    await window.api.renameFile(dirs.fullPath, currentNewName.trim())
+    setRenameDialogOpen(false)
+    await reloadPdfList()
   }, [dirs.fullPath, currentNewName, reloadPdfList])
 
   return (

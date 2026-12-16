@@ -14,17 +14,6 @@ export function customOn<Args extends unknown[], R>(channel: string, fn: Fn<Args
   ipcMain.on(channel, (_event: IpcMainInvokeEvent, ...args: Args) => fn(...args))
 }
 
-type Result<T, E = unknown> = readonly [data: T, error: null] | readonly [data: null, error: E]
-
-export async function tryCatch<T, E = unknown>(fn: () => T | Promise<T>): Promise<Result<T, E>> {
-  try {
-    const data = await fn()
-    return [data, null] as const
-  } catch (error) {
-    return [null, error as E] as const
-  }
-}
-
 export type EffectResult<A, E> = { ok: true; value: A } | { ok: false; error: E }
 export async function runEffect<A, E>(
   effect: Effect.Effect<A, E, HttpClient.HttpClient>
