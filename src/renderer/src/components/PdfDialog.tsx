@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from './ui/dialog'
-import { MouseEventHandler, useCallback, useEffect, useMemo, useRef } from 'react'
+import { MouseEventHandler, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import YouTubeDialog from './YouTubeDialog'
 
 function PdfDialog({
@@ -25,6 +25,7 @@ function PdfDialog({
 } & React.ComponentProps<typeof Dialog>): React.JSX.Element {
   const pdfUrl = useMemo(() => `app-pdf://local?path=${encodeURIComponent(filePath)}`, [filePath])
   const isOpenRef = useRef(false)
+  const [content, setContent] = useState<HTMLDivElement | null>(null)
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
@@ -63,6 +64,7 @@ function PdfDialog({
       </DialogTrigger>
 
       <DialogContent
+        ref={setContent}
         className="h-[99%] min-w-[99%] p-0 gap-0 flex flex-col overflow-hidden bg-gray-200 **:data-[slot=dialog-close]:cursor-pointer"
         showCloseButton={false}
         container={dialogContainer?.current}
@@ -91,11 +93,7 @@ function PdfDialog({
               >
                 <i className="fa-brands fa-youtube fa-lg" />
               </button>
-              <YouTubeDialog
-                key={fileName}
-                fileName={fileName}
-                container={dialogContainer?.current}
-              />
+              <YouTubeDialog key={fileName} fileName={fileName} container={content} />
             </div>
             <div className="flex items-center">
               <DialogClose className="py-2 px-4 hover:bg-red-400">

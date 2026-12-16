@@ -46,6 +46,10 @@ export const api = {
     ipcRenderer.invoke('get-pdf-bytes', filePath),
   ytSearchFilename: async (fileName: string): Promise<void> =>
     ipcRenderer.invoke('yt:search-filename', fileName),
+  ytOpenVideo: async (videoId: string): Promise<void> => {
+    const [, error] = await tryCatch(() => ipcRenderer.invoke('yt:open-video', videoId))
+    if (error !== null) console.error(error)
+  },
   searchYouTubeVideos: async (fileName: string): Promise<YouTubeSearchResult> => {
     const [result] = await tryCatch<YouTubeSearchResult>(() =>
       ipcRenderer.invoke('yt:search-videos', fileName)

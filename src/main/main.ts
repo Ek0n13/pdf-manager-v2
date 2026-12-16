@@ -13,6 +13,7 @@ import {
 } from './oracledb'
 import { exec } from 'child_process'
 import { runFetchUsers } from './oracleapi-effect/getUsers'
+import { videoId } from './youtube'
 
 function errorDialog(msg: string): void {
   dialog.showMessageBoxSync({
@@ -104,7 +105,8 @@ export async function openLocalPath(filePath: string): Promise<void> {
 //   return new Uint8Array(buffer)
 // }
 
-export async function ytSearchFilename(fileName: string): Promise<void> {
+// Opens the URL in Edge, or offers the default browser when Edge is missing.
+async function openInBrowser(url: string): Promise<void> {
   const msedgePath = join(
     'C:',
     'Program Files (x86)',
@@ -114,6 +116,26 @@ export async function ytSearchFilename(fileName: string): Promise<void> {
     'msedge.exe'
   )
 
+  if (!existsSync(msedgePath)) {
+    const result = dialog.showMessageBoxSync({
+      message: 'Microsoft Edge not found.\nOpen in default browser?',
+
+      type: 'question',
+      buttons: ['Yes', 'No'],
+      defaultId: 0,
+      cancelId: 1,
+      title: 'Confirm Action'
+    })
+
+    if (result === 0) await shell.openExternal(url)
+
+    return
+  }
+
+  exec(`"${msedgePath}" "${url}"`)
+}
+
+export async function ytSearchFilename(fileName: string): Promise<void> {
   const [, error] = await tryCatch(async () => {
     const fileNameNoExt = parse(fileName).name.trim()
     const searchString = fileNameNoExt
@@ -125,23 +147,17 @@ export async function ytSearchFilename(fileName: string): Promise<void> {
       .replace(/ /g, '+') // specifically for searching in url params
     const url = `https://www.youtube.com/results?search_query=${searchString}+hq`
 
-    if (!existsSync(msedgePath)) {
-      const result = dialog.showMessageBoxSync({
-        message: 'Microsoft Edge not found.\nOpen in default browser?',
+    await openInBrowser(url)
+  })
+  if (error !== null) errorDialog(String(error))
+}
 
-        type: 'question',
-        buttons: ['Yes', 'No'],
-        defaultId: 0,
-        cancelId: 1,
-        title: 'Confirm Action'
-      })
+export async function ytOpenVideo(id: unknown): Promise<void> {
+  const [, error] = await tryCatch(async () => {
+    // The id ends up in a shell command, so accept only a real YouTube video id.
+    const url = `https://www.youtube.com/watch?v=${videoId.parse(id)}`
 
-      if (result === 0) await shell.openExternal(url)
-
-      return
-    }
-
-    exec(`"${msedgePath}" "${url}"`)
+    await openInBrowser(url)
   })
   if (error !== null) errorDialog(String(error))
 }
