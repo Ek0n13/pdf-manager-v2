@@ -6,3 +6,4 @@ out
 *.log*
 .env
 assetsBKP
+.pnpm-store/

@@ -1,34 +1,41 @@
-# pdf-manager-v2
+# PDF Manager
 
-An Electron application with React and TypeScript
+PDF Manager is a desktop app for browsing local PDFs.
 
-## Recommended IDE Setup
+Use **Choose Folder** to select a parent folder, then click **Get SubFolders**.
+Select a subfolder to list its `.pdf` files.
 
-- [VSCode](https://code.visualstudio.com/) + [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) + [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
+- Use the PDF icon to open a file or the trash icon to delete it. Right-click a filename to rename it.
+- The red YouTube button in the viewer opens a browser search without an API key.
+- Choose a user with the download icon beside **Latest**. Use the save icon to mark a PDF as
+  last played. Click the filename beside **Latest** to highlight it in the current list.
 
-## Project Setup
+## Optional setup
 
-### Install
+Local PDF browsing needs no credentials. For optional services, edit `.env` in the project root
+during development. On Windows, the installed app uses `%APPDATA%\pdf-manager-v2\.env`.
+Keep credentials out of version control. Restart PDF Manager after changes.
 
-```bash
-$ pnpm install
-```
+- For the user list and last played files, set `API_KEY`, `CF_ACCESS_CLIENT_ID` and
+  `CF_ACCESS_CLIENT_SECRET` for the PDF Manager API.
 
-### Development
+## Commands
 
-```bash
-$ pnpm dev
-```
+Use Node.js 24 and pnpm 11.
 
-### Build
+```sh
+pnpm install
+pnpm dev
 
-```bash
-# For windows
-$ pnpm build:win
+pnpm lint
+pnpm typecheck
+pnpm format        # Rewrite files with Prettier
 
-# For macOS
-$ pnpm build:mac
+pnpm build         # Typecheck and build the app
+pnpm start         # Preview the build
+pnpm build:unpack  # Package without an installer
 
-# For Linux
-$ pnpm build:linux
+pnpm build:win
+pnpm build:mac
+pnpm build:linux
 ```
