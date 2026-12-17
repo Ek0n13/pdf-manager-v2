@@ -7,3 +7,5 @@ out
 .env
 assetsBKP
 .pnpm-store/
+temp/
+tmp/
