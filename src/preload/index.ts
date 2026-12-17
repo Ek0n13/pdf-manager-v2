@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import { basename } from 'path'
 import { tryCatch } from '../shared/tryCatch'
 import type {
   PathFullPath,
@@ -34,6 +35,9 @@ export const api = {
     ipcRenderer.removeAllListeners('window:on-unmaximize')
   },
 
+  // Last entry of a path, split on this OS's separator. A root like C:\ or / has none, so it is
+  // returned whole.
+  basename: (fullPath: string): string => basename(fullPath) || fullPath,
   showFile: (fullPath: string): void => ipcRenderer.send('show-file', fullPath),
   setPdfOpen: (open: boolean): void => ipcRenderer.send('pdf:set-open', open),
 
