@@ -1,6 +1,6 @@
 {
   "name": "pdf-manager-v2",
-  "version": "1.0.20",
+  "version": "1.0.21",
   "packageManager": "pnpm@11.29.1",
   "repository": {
     "type": "git",
