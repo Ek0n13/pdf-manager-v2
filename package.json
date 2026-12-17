@@ -1,7 +1,7 @@
 {
   "name": "pdf-manager-v2",
   "version": "1.0.20",
-  "packageManager": "pnpm@11.25.0",
+  "packageManager": "pnpm@11.29.1",
   "repository": {
     "type": "git",
     "url": "https://github.com/Ek0n13/pdf-manager-v2.git"
@@ -73,5 +73,12 @@
     "react-dom": "^19.2.1",
     "typescript": "^5.9.3",
     "vite": "^7.2.6"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^24",
+      "onFail": "download"
+    }
   }
 }

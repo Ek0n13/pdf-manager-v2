@@ -25,7 +25,8 @@ Keep credentials out of version control. Restart PDF Manager after changes.
 
 ## Commands
 
-Use Node.js 24 and pnpm 11.
+Use pnpm 11. pnpm downloads Node.js 24 for the project, so the Node.js version on your machine
+does not matter.
 
 ```sh
 pnpm install
