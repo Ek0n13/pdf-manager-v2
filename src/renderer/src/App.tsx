@@ -16,8 +16,10 @@ function App(): React.JSX.Element {
   const nonTitleBarArea = useRef<HTMLDivElement>(null)
 
   const handleChooseDirectory = useCallback(async () => {
-    const dir = await window.api.chooseDirectory()
+    const lastDirectory = localStorage.getItem('lastChosenDirectory') ?? undefined
+    const dir = await window.api.chooseDirectory(lastDirectory)
     if (dir) {
+      localStorage.setItem('lastChosenDirectory', dir)
       setCurrentParentDirectory(dir)
     }
   }, [])

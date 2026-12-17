@@ -37,7 +37,8 @@ export const api = {
   showFile: (fullPath: string): void => ipcRenderer.send('show-file', fullPath),
   setPdfOpen: (open: boolean): void => ipcRenderer.send('pdf:set-open', open),
 
-  chooseDirectory: async (): Promise<string | null> => ipcRenderer.invoke('choose-directory'),
+  chooseDirectory: async (lastDirectory?: string): Promise<string | null> =>
+    ipcRenderer.invoke('choose-directory', lastDirectory),
   getSubDirectories: async (parentDirectory: string): Promise<PathFullPath[] | null> =>
     ipcRenderer.invoke('get-sub-directories', parentDirectory),
   getPdfList: async (directory: string): Promise<PathFullPath[] | null> =>

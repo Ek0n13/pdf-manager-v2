@@ -43,9 +43,14 @@ export function promptDialog(msg: string): boolean {
   return dialogResult === 0
 }
 
-export async function chooseDirectory(): Promise<string | null> {
+export async function chooseDirectory(lastDirectory?: unknown): Promise<string | null> {
   const [directory, error] = await tryCatch(async () => {
-    const { canceled, filePaths } = await dialog.showOpenDialog({ properties: ['openDirectory'] })
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      // Electron 43+ opens in Downloads unless told where to start.
+      defaultPath:
+        typeof lastDirectory === 'string' && existsSync(lastDirectory) ? lastDirectory : undefined,
+      properties: ['openDirectory']
+    })
     if (canceled) return null
     if (filePaths.length === 0) throw new Error('No folder found or chosen.')
     if (filePaths.length > 1) throw new Error('Choose only 1 folder.')
