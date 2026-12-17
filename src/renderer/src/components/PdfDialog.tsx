@@ -75,7 +75,7 @@ function PdfDialog({
       >
         <DialogHeader className="border-b-2">
           <div className="flex justify-between">
-            <div className="flex min-w-0 items-center gap-4 divide-x-2">
+            <div className="flex min-w-0 items-center gap-4 divide-x-2 divide-black">
               <button
                 type="button"
                 className="min-w-0 p-3 cursor-pointer pr-4"
@@ -86,7 +86,7 @@ function PdfDialog({
               </button>
               <button
                 type="button"
-                className="shrink-0 cursor-pointer pr-4 text-2xl text-red-600 hover:text-blue-600"
+                className="shrink-0 cursor-pointer self-stretch pr-4 text-2xl text-red-600 hover:text-blue-600"
                 title="Search YouTube in browser"
                 aria-label="Search YouTube in browser"
                 onClick={() => handleYtSearchFilename(fileName)}
