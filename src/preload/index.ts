@@ -49,8 +49,6 @@ export const api = {
     ipcRenderer.invoke('get-pdf-list', directory),
   getPdfBytes: async (filePath: string): Promise<Uint8Array> =>
     ipcRenderer.invoke('get-pdf-bytes', filePath),
-  ytSearchFilename: async (fileName: string): Promise<void> =>
-    ipcRenderer.invoke('yt:search-filename', fileName),
   ytOpenSearch: async (query: string): Promise<void> => ipcRenderer.invoke('yt:open-search', query),
   ytOpenVideo: async (videoId: string): Promise<void> => {
     const [, error] = await tryCatch(() => ipcRenderer.invoke('yt:open-video', videoId))

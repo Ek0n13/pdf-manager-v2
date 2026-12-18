@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import {
-  AudioLines,
-  ExternalLink,
-  ListVideo,
-  LoaderCircle,
-  Minus,
-  MonitorPlay,
-  X
-} from 'lucide-react'
+import { AudioLines, ExternalLink, ListVideo, LoaderCircle, Minus, X } from 'lucide-react'
 import type { YouTubeSearchResult, YouTubeVideo } from '@shared/types'
 
 // Rendered inside the PDF dialog instead of as a nested Radix dialog, so minimizing can hide the
@@ -28,7 +20,8 @@ function YouTubeDialog({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
-  const minimized = !open && selected !== null
+  const triggerLabel =
+    !open && selected ? 'Show YouTube player' : 'Search YouTube and play in PDF Manager'
   const query = result?.query
 
   async function search(): Promise<void> {
@@ -101,13 +94,13 @@ function YouTubeDialog({
       <button
         ref={triggerRef}
         type="button"
-        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-sm font-medium hover:bg-gray-300 hover:text-blue-600"
-        title={minimized ? 'Show the video' : 'Search YouTube and play in PDF Manager'}
+        className="flex shrink-0 cursor-pointer items-center gap-1.5 self-stretch pr-4 text-2xl text-red-600 hover:text-blue-600"
+        title={triggerLabel}
+        aria-label={playing ? `${triggerLabel}, playing` : triggerLabel}
         onClick={show}
       >
-        <MonitorPlay size={20} />
-        Player
-        {playing && <AudioLines className="audio-playing" size={20} aria-label="Playing" />}
+        <i className="fa-brands fa-youtube fa-lg" />
+        {playing && <AudioLines className="audio-playing" size={20} />}
       </button>
       {container &&
         (open || selected) &&

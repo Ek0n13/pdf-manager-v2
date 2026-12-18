@@ -7,7 +7,6 @@ import {
   chooseDirectory,
   getPdfList,
   getSubDirectories,
-  ytSearchFilename,
   ytOpenSearch,
   ytOpenVideo,
   dbGetUserLastPlayed,
@@ -168,7 +167,6 @@ const readyFunction = (): void => {
   customHandle('get-sub-directories', getSubDirectories)
   customHandle('get-pdf-list', getPdfList)
   // customHandle('get-pdf-bytes', getPdfBytes)
-  customHandle('yt:search-filename', ytSearchFilename)
   customHandle('yt:open-search', ytOpenSearch)
   customHandle('yt:open-video', ytOpenVideo)
   ipcMain.handle('yt:search-videos', (event, fileName: unknown) => {

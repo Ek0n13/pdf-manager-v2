@@ -1,7 +1,7 @@
 import { dialog, shell } from 'electron'
 import { opendir, readdir, rename } from 'fs/promises'
 import { statSync, existsSync } from 'fs'
-import { dirname, extname, format, join, parse } from 'path'
+import { dirname, extname, format, join } from 'path'
 import { tryCatch } from '../shared/tryCatch'
 import type { PathFullPath, User, UserLastPlayed } from '../shared/types'
 import {
@@ -138,23 +138,6 @@ async function openInBrowser(url: string): Promise<void> {
   }
 
   execFile(msedgePath, [url])
-}
-
-export async function ytSearchFilename(fileName: string): Promise<void> {
-  const [, error] = await tryCatch(async () => {
-    const fileNameNoExt = parse(fileName).name.trim()
-    const searchString = fileNameNoExt
-      .replace(/&/g, '%26')
-      .replace(/'/g, '')
-      .replace(/"/g, '')
-      .replace(/\s{2,}/g, ' ')
-      .trim()
-      .replace(/ /g, '+') // specifically for searching in url params
-    const url = `https://www.youtube.com/results?search_query=${searchString}+hq`
-
-    await openInBrowser(url)
-  })
-  if (error !== null) errorDialog(String(error))
 }
 
 export async function ytOpenSearch(query: unknown): Promise<void> {

@@ -47,10 +47,6 @@ function PdfDialog({
     window.api.showFile(fullPath)
   }, [])
 
-  const handleYtSearchFilename = useCallback(async (fullPath: string) => {
-    await window.api.ytSearchFilename(fullPath)
-  }, [])
-
   return (
     <Dialog {...props} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
@@ -83,15 +79,6 @@ function PdfDialog({
                 onClick={() => handleShowFile(filePath)}
               >
                 <DialogTitle className="truncate text-blue-600">{fileName}</DialogTitle>
-              </button>
-              <button
-                type="button"
-                className="shrink-0 cursor-pointer self-stretch pr-4 text-2xl text-red-600 hover:text-blue-600"
-                title="Search YouTube in browser"
-                aria-label="Search YouTube in browser"
-                onClick={() => handleYtSearchFilename(fileName)}
-              >
-                <i className="fa-brands fa-youtube fa-lg" />
               </button>
               <YouTubeDialog key={fileName} fileName={fileName} container={content} />
             </div>
