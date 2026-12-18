@@ -28,6 +28,8 @@
 - No automated test runner is configured in `package.json`.
 - Until tests are added, treat `pnpm lint` and `pnpm typecheck` as required checks.
 - If you introduce tests, add a script and document the command here.
+- When testing the renderer, prefer launching the full Electron application using `pnpm dev`.
+- Isolated Electron tests involving PDF components must register or mock the `app-pdf` protocol to prevent Windows from prompting the user to select an application.
 
 ## Commit & Pull Request Guidelines
 - Commit messages in history are short, lowercase summaries (e.g., “basic ui design”).
