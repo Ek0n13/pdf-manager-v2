@@ -137,20 +137,8 @@ function YouTubeDialog({
                     Results
                   </button>
                 )}
-                <h2 className="flex min-w-0 flex-1 text-sm font-semibold">
-                  {selected ? (
-                    <button
-                      type="button"
-                      title="Open in browser"
-                      className="flex min-w-0 cursor-pointer items-center gap-2 hover:text-blue-600"
-                      onClick={() => window.api.ytOpenVideo(selected.id)}
-                    >
-                      <span className="truncate">{selected.title}</span>
-                      <ExternalLink className="shrink-0" size={14} />
-                    </button>
-                  ) : (
-                    'YouTube results'
-                  )}
+                <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
+                  {selected?.title ?? 'YouTube results'}
                 </h2>
                 <div className="flex h-full">
                   {selected && (

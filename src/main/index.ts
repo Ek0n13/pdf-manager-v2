@@ -8,7 +8,6 @@ import {
   getPdfList,
   getSubDirectories,
   ytOpenSearch,
-  ytOpenVideo,
   dbGetUserLastPlayed,
   dbSaveUserLastPlayed,
   renameFile,
@@ -168,7 +167,6 @@ const readyFunction = (): void => {
   customHandle('get-pdf-list', getPdfList)
   // customHandle('get-pdf-bytes', getPdfBytes)
   customHandle('yt:open-search', ytOpenSearch)
-  customHandle('yt:open-video', ytOpenVideo)
   ipcMain.handle('yt:search-videos', (event, fileName: unknown) => {
     if (!mainWindow || event.senderFrame !== mainWindow.webContents.mainFrame || !isPdfOpen) {
       return { error: 'Open a PDF to search YouTube.' }

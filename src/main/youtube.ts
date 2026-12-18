@@ -4,7 +4,7 @@ import { tryCatch } from '../shared/tryCatch'
 import type { YouTubeSearchResult } from '../shared/types'
 import { runtimeEnvPath } from './env'
 
-export const videoId = z.string().regex(/^[\w-]{11}$/)
+const videoId = z.string().regex(/^[\w-]{11}$/)
 const searchResponse = z.object({
   items: z.array(z.object({ id: z.object({ videoId }) }))
 })

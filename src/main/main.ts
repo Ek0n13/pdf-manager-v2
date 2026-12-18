@@ -13,7 +13,6 @@ import {
 } from './oracledb'
 import { execFile } from 'child_process'
 import { runFetchUsers } from './oracleapi-effect/getUsers'
-import { videoId } from './youtube'
 
 function errorDialog(msg: string): void {
   dialog.showMessageBoxSync({
@@ -144,15 +143,6 @@ export async function ytOpenSearch(query: unknown): Promise<void> {
   if (typeof query !== 'string' || !query.trim()) return
   const params = new URLSearchParams({ search_query: query })
   const [, error] = await tryCatch(() => openInBrowser(`https://www.youtube.com/results?${params}`))
-  if (error !== null) errorDialog(String(error))
-}
-
-export async function ytOpenVideo(id: unknown): Promise<void> {
-  const [, error] = await tryCatch(async () => {
-    const url = `https://www.youtube.com/watch?v=${videoId.parse(id)}`
-
-    await openInBrowser(url)
-  })
   if (error !== null) errorDialog(String(error))
 }
 
