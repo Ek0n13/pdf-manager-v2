@@ -8,30 +8,31 @@ function TitleBar(): React.JSX.Element {
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>('idle')
 
   useEffect(() => {
-    let useInitialStatus = true
-    const unsubscribe = window.api.onUpdateStatusChanged((status) => {
-      useInitialStatus = false
-      setUpdateStatus(status)
-    })
+    let active = true
+    let lastStatus: UpdateStatus | undefined
 
+    function handleStatus(status: UpdateStatus): void {
+      if (status === lastStatus) return
+      lastStatus = status
+      setUpdateStatus(status)
+      if (status === 'ready') {
+        toast('Update available', { id: 'update-ready' })
+      }
+    }
+
+    const unsubscribe = window.api.onUpdateStatusChanged(handleStatus)
     window.api
       .getUpdateStatus()
       .then((status) => {
-        if (useInitialStatus) setUpdateStatus(status)
+        if (active && lastStatus === undefined) handleStatus(status)
       })
       .catch(console.error)
 
     return () => {
-      useInitialStatus = false
+      active = false
       unsubscribe()
     }
   }, [])
-
-  useEffect(() => {
-    if (updateStatus === 'ready') {
-      toast('Update available', { id: 'update-ready' })
-    }
-  }, [updateStatus])
 
   useEffect(() => {
     let useInitialState = true
