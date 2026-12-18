@@ -63,10 +63,11 @@ function formatDuration(duration: string): string {
 
 export async function searchYouTubeVideos(fileName: unknown): Promise<YouTubeSearchResult> {
   const name = typeof fileName === 'string' ? win32.basename(fileName) : ''
-  const query = name.replace(/\.pdf$/i, '').trim()
-  if (!/\.pdf$/i.test(name) || !query || name.length > 255) {
+  const title = name.replace(/\.pdf$/i, '').trim()
+  if (!/\.pdf$/i.test(name) || !title || name.length > 255) {
     return { error: 'Choose a PDF with a searchable filename.' }
   }
+  const query = `${title} hq`
   const apiKey = process.env.YOUTUBE_API_KEY?.trim()
   if (!apiKey) {
     return { query, error: `Add YOUTUBE_API_KEY to ${runtimeEnvPath()} and restart PDF Manager.` }

@@ -29,6 +29,7 @@ function YouTubeDialog({
   const panelRef = useRef<HTMLDivElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const minimized = !open && selected !== null
+  const query = result?.query
 
   async function search(): Promise<void> {
     setLoading(true)
@@ -191,9 +192,18 @@ function YouTubeDialog({
                 />
               ) : (
                 <div className="flex min-h-0 flex-1 flex-col bg-white">
-                  {result?.query && (
-                    <div className="shrink-0 border-b border-gray-200 px-4 py-3 text-sm font-medium wrap-anywhere">
-                      {result.query}
+                  {query && (
+                    <div className="shrink-0 border-b border-gray-200 px-4 py-3">
+                      <button
+                        type="button"
+                        role="link"
+                        title="Search YouTube in browser"
+                        className="flex max-w-full cursor-pointer items-center gap-2 text-left text-sm font-medium text-blue-600 hover:underline"
+                        onClick={() => window.api.ytOpenSearch(query)}
+                      >
+                        <span className="wrap-anywhere">{query}</span>
+                        <ExternalLink className="shrink-0" size={14} />
+                      </button>
                     </div>
                   )}
                   {loading || !result ? (
@@ -215,13 +225,6 @@ function YouTubeDialog({
                         onClick={search}
                       >
                         Try again
-                      </button>
-                      <button
-                        type="button"
-                        className="flex cursor-pointer items-center gap-1 text-blue-600 hover:underline"
-                        onClick={() => window.api.ytSearchFilename(fileName)}
-                      >
-                        Search in browser <ExternalLink size={14} />
                       </button>
                     </div>
                   ) : (

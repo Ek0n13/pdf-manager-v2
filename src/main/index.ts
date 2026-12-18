@@ -8,6 +8,7 @@ import {
   getPdfList,
   getSubDirectories,
   ytSearchFilename,
+  ytOpenSearch,
   ytOpenVideo,
   dbGetUserLastPlayed,
   dbSaveUserLastPlayed,
@@ -168,6 +169,7 @@ const readyFunction = (): void => {
   customHandle('get-pdf-list', getPdfList)
   // customHandle('get-pdf-bytes', getPdfBytes)
   customHandle('yt:search-filename', ytSearchFilename)
+  customHandle('yt:open-search', ytOpenSearch)
   customHandle('yt:open-video', ytOpenVideo)
   ipcMain.handle('yt:search-videos', (event, fileName: unknown) => {
     if (!mainWindow || event.senderFrame !== mainWindow.webContents.mainFrame || !isPdfOpen) {

@@ -11,7 +11,7 @@ import {
   getUsersApi,
   saveUserLastPlayedApi
 } from './oracledb'
-import { exec } from 'child_process'
+import { execFile } from 'child_process'
 import { runFetchUsers } from './oracleapi-effect/getUsers'
 import { videoId } from './youtube'
 
@@ -137,7 +137,7 @@ async function openInBrowser(url: string): Promise<void> {
     return
   }
 
-  exec(`"${msedgePath}" "${url}"`)
+  execFile(msedgePath, [url])
 }
 
 export async function ytSearchFilename(fileName: string): Promise<void> {
@@ -157,9 +157,15 @@ export async function ytSearchFilename(fileName: string): Promise<void> {
   if (error !== null) errorDialog(String(error))
 }
 
+export async function ytOpenSearch(query: unknown): Promise<void> {
+  if (typeof query !== 'string' || !query.trim()) return
+  const params = new URLSearchParams({ search_query: query })
+  const [, error] = await tryCatch(() => openInBrowser(`https://www.youtube.com/results?${params}`))
+  if (error !== null) errorDialog(String(error))
+}
+
 export async function ytOpenVideo(id: unknown): Promise<void> {
   const [, error] = await tryCatch(async () => {
-    // The id ends up in a shell command, so accept only a real YouTube video id.
     const url = `https://www.youtube.com/watch?v=${videoId.parse(id)}`
 
     await openInBrowser(url)
