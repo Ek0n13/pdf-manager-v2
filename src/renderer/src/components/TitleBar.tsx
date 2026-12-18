@@ -34,13 +34,22 @@ function TitleBar(): React.JSX.Element {
   }, [updateStatus])
 
   useEffect(() => {
-    window.api.isMaximized().then(setIsWindowMaximized)
+    let useInitialState = true
+    const unsubscribe = window.api.onMaximizedChanged((maximized) => {
+      useInitialState = false
+      setIsWindowMaximized(maximized)
+    })
 
-    window.api.onMaximize(() => setIsWindowMaximized(true))
-    window.api.onUnmaximize(() => setIsWindowMaximized(false))
+    window.api
+      .isMaximized()
+      .then((maximized) => {
+        if (useInitialState) setIsWindowMaximized(maximized)
+      })
+      .catch(console.error)
 
     return () => {
-      window.api.removeMaximizeListeners()
+      useInitialState = false
+      unsubscribe()
     }
   }, [])
 
@@ -49,7 +58,6 @@ function TitleBar(): React.JSX.Element {
   }, [])
   const handleWindowMaximize = useCallback(() => {
     window.api.windowMaximize()
-    window.api.isMaximized().then(setIsWindowMaximized)
   }, [])
   const handleWindowClose = useCallback(() => {
     window.api.windowClose()

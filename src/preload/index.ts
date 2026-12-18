@@ -28,11 +28,15 @@ export const api = {
   },
   confirmUpdateRestart: (): Promise<void> => ipcRenderer.invoke('update:confirm-restart'),
 
-  onMaximize: (callback: () => void) => ipcRenderer.on('window:on-maximize', callback),
-  onUnmaximize: (callback: () => void) => ipcRenderer.on('window:on-unmaximize', callback),
-  removeMaximizeListeners: () => {
-    ipcRenderer.removeAllListeners('window:on-maximize')
-    ipcRenderer.removeAllListeners('window:on-unmaximize')
+  onMaximizedChanged: (callback: (maximized: boolean) => void): (() => void) => {
+    const onMaximize = (): void => callback(true)
+    const onUnmaximize = (): void => callback(false)
+    ipcRenderer.on('window:on-maximize', onMaximize)
+    ipcRenderer.on('window:on-unmaximize', onUnmaximize)
+    return () => {
+      ipcRenderer.removeListener('window:on-maximize', onMaximize)
+      ipcRenderer.removeListener('window:on-unmaximize', onUnmaximize)
+    }
   },
 
   // Last entry of a path, split on this OS's separator. A root like C:\ or / has none, so it is
