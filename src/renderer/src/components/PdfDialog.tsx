@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from './ui/dialog'
-import { MouseEventHandler, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { MouseEventHandler, useCallback, useEffect, useMemo, useState } from 'react'
 import YouTubeDialog from './YouTubeDialog'
 
 function PdfDialog({
@@ -15,7 +15,6 @@ function PdfDialog({
   fileName,
   dialogContainer,
   pdfBtnOnClick,
-  onOpenChange,
   ...props
 }: {
   filePath: string
@@ -24,31 +23,20 @@ function PdfDialog({
   pdfBtnOnClick?: MouseEventHandler<HTMLButtonElement>
 } & React.ComponentProps<typeof Dialog>): React.JSX.Element {
   const pdfUrl = useMemo(() => `app-pdf://local?path=${encodeURIComponent(filePath)}`, [filePath])
-  const isOpenRef = useRef(false)
   const [content, setContent] = useState<HTMLDivElement | null>(null)
 
-  const handleOpenChange = useCallback(
-    (open: boolean) => {
-      isOpenRef.current = open
-      window.api.setPdfOpen(open)
-      onOpenChange?.(open)
-    },
-    [onOpenChange]
-  )
-
-  useEffect(
-    () => () => {
-      if (isOpenRef.current) window.api.setPdfOpen(false)
-    },
-    []
-  )
+  useEffect(() => {
+    if (!content) return
+    window.api.setPdfOpen(true)
+    return () => window.api.setPdfOpen(false)
+  }, [content])
 
   const handleShowFile = useCallback((fullPath: string) => {
     window.api.showFile(fullPath)
   }, [])
 
   return (
-    <Dialog {...props} onOpenChange={handleOpenChange}>
+    <Dialog {...props}>
       <DialogTrigger asChild>
         <button
           type="button"
