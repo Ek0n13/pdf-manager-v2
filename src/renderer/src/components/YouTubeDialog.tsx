@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AudioLines, ExternalLink, ListVideo, LoaderCircle, Minus, X } from 'lucide-react'
 import type { YouTubeSearchResult, YouTubeVideo } from '@shared/types'
@@ -23,6 +23,7 @@ function YouTubeDialog({
   const triggerLabel =
     !open && selected ? 'Show YouTube player' : 'Search YouTube and play in PDF Manager'
   const query = result?.query
+  const videoId = selected?.id
 
   async function search(): Promise<void> {
     setLoading(true)
@@ -35,10 +36,15 @@ function YouTubeDialog({
     if (!result && !loading) void search()
   }
 
-  function close(): void {
+  const clearSelection = useCallback(() => {
     setSelected(null)
+    setPlaying(false)
+  }, [])
+
+  const close = useCallback(() => {
+    clearSelection()
     setOpen(false)
-  }
+  }, [clearSelection])
 
   useEffect(() => {
     if (!open) return
@@ -49,8 +55,7 @@ function YouTubeDialog({
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key !== 'Escape') return
       event.stopPropagation()
-      setSelected(null)
-      setOpen(false)
+      close()
     }
 
     window.addEventListener('keydown', onKeyDown, true)
@@ -58,36 +63,50 @@ function YouTubeDialog({
       window.removeEventListener('keydown', onKeyDown, true)
       trigger?.focus()
     }
-  }, [open])
+  }, [open, close])
 
-  // The embed reports its state as JSON messages once it has heard "listening". It can miss that
-  // while it starts up, so repeat it until the first answer.
   useEffect(() => {
-    if (!selected) return
+    const iframe = iframeRef.current
+    if (!videoId || !iframe) return
 
-    const listening = setInterval(() => {
-      iframeRef.current?.contentWindow?.postMessage(
-        JSON.stringify({ event: 'listening', id: selected.id, channel: 'widget' }),
-        'https://www.youtube.com'
-      )
-    }, 500)
+    const origin = 'https://www.youtube.com'
+    const message = JSON.stringify({ event: 'listening', id: videoId, channel: 'widget' })
+    let listening: number
+
+    // The embed can miss early messages. Retry for up to 10 seconds per load.
+    function startListening(): void {
+      window.clearInterval(listening)
+      let attempts = 0
+      listening = window.setInterval(() => {
+        iframe?.contentWindow?.postMessage(message, origin)
+        if (++attempts >= 20) window.clearInterval(listening)
+      }, 500)
+    }
 
     function onMessage(event: MessageEvent): void {
-      if (event.source !== iframeRef.current?.contentWindow) return
-      if (event.origin !== 'https://www.youtube.com' || typeof event.data !== 'string') return
-      clearInterval(listening)
-      const state = JSON.parse(event.data)?.info?.playerState
+      if (event.source !== iframe?.contentWindow || event.origin !== origin) return
+      if (typeof event.data !== 'string') return
+      let state: unknown
+      try {
+        state = JSON.parse(event.data)?.info?.playerState
+      } catch {
+        return
+      }
+      if (typeof state !== 'number') return
+      window.clearInterval(listening)
       // 1 is playing. 3 is buffering, which happens mid-play and mid-pause, so it changes nothing.
-      if (typeof state === 'number' && state !== 3) setPlaying(state === 1)
+      if (state !== 3) setPlaying(state === 1)
     }
 
     window.addEventListener('message', onMessage)
+    iframe.addEventListener('load', startListening)
+    startListening()
     return () => {
-      clearInterval(listening)
+      window.clearInterval(listening)
+      iframe.removeEventListener('load', startListening)
       window.removeEventListener('message', onMessage)
-      setPlaying(false)
     }
-  }, [selected])
+  }, [videoId])
 
   return (
     <>
@@ -130,7 +149,7 @@ function YouTubeDialog({
                 {selected && (
                   <button
                     type="button"
-                    onClick={() => setSelected(null)}
+                    onClick={clearSelection}
                     className="flex cursor-pointer items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800"
                   >
                     <ListVideo size={18} />
