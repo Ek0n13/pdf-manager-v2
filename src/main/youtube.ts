@@ -69,7 +69,7 @@ export async function searchYouTubeVideos(fileName: unknown): Promise<YouTubeSea
   }
   const apiKey = process.env.YOUTUBE_API_KEY?.trim()
   if (!apiKey) {
-    return { error: `Add YOUTUBE_API_KEY to ${runtimeEnvPath()} and restart PDF Manager.` }
+    return { query, error: `Add YOUTUBE_API_KEY to ${runtimeEnvPath()} and restart PDF Manager.` }
   }
 
   const [videos, error] = await tryCatch(async () => {
@@ -114,11 +114,12 @@ export async function searchYouTubeVideos(fileName: unknown): Promise<YouTubeSea
 
   if (videos === null) {
     return {
+      query,
       error:
         error instanceof YouTubeError
           ? error.message
           : 'Could not load YouTube results. Check your connection and try again.'
     }
   }
-  return { videos }
+  return { query, videos }
 }

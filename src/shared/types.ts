@@ -9,7 +9,9 @@ export type YouTubeVideo = {
   duration: string
 }
 
-export type YouTubeSearchResult = { videos: YouTubeVideo[] } | { error: string }
+export type YouTubeSearchResult =
+  | { query: string; videos: YouTubeVideo[] }
+  | { query?: string; error: string }
 
 export type PathFullPath = {
   path: string
