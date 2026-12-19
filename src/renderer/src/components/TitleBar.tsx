@@ -15,8 +15,12 @@ function TitleBar(): React.JSX.Element {
       if (status === lastStatus) return
       lastStatus = status
       setUpdateStatus(status)
-      if (status === 'ready') {
-        toast('Update available', { id: 'update-ready' })
+      if (!(status === 'ready')) {
+        toast('Update ready to install', {
+          id: 'update-ready',
+          icon: <i className="fa-solid fa-rotate text-emerald-700 text-base" aria-hidden="true" />,
+          className: 'bg-zinc-300! text-black! border-black! rounded-md! shadow-md!'
+        })
       }
     }
 
@@ -121,7 +125,7 @@ function TitleBar(): React.JSX.Element {
           position="top-right"
           offset={8}
           mobileOffset={8}
-          style={{ position: 'absolute', WebkitAppRegion: 'no-drag' } as CSSProperties}
+          style={{ top: 'calc(2rem + 8px)', WebkitAppRegion: 'no-drag' } as CSSProperties}
         />
       </div>
     </div>
