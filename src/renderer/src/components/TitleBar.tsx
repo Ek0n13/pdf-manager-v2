@@ -15,7 +15,7 @@ function TitleBar(): React.JSX.Element {
       if (status === lastStatus) return
       lastStatus = status
       setUpdateStatus(status)
-      if (!(status === 'ready')) {
+      if (status === 'ready') {
         toast('Update ready to install', {
           id: 'update-ready',
           icon: <i className="fa-solid fa-rotate text-emerald-700 text-base" aria-hidden="true" />,
