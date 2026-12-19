@@ -94,7 +94,7 @@ function UserListDialog({
       </DialogTrigger>
 
       <DialogContent
-        className="bg-gray-200 **:data-[slot=dialog-close]:hidden"
+        className="bg-zinc-200 **:data-[slot=dialog-close]:hidden"
         container={dialogContainer?.current}
         onInteractOutside={(e) => {
           const target = e.target as HTMLElement

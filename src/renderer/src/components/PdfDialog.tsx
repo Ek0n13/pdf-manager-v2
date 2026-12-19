@@ -49,7 +49,7 @@ function PdfDialog({
 
       <DialogContent
         ref={setContent}
-        className="h-[99%] min-w-[99%] p-0 gap-0 flex flex-col overflow-hidden bg-gray-200 **:data-[slot=dialog-close]:cursor-pointer"
+        className="h-[99%] min-w-[99%] p-0 gap-0 flex flex-col overflow-hidden bg-zinc-200 **:data-[slot=dialog-close]:cursor-pointer"
         showCloseButton={false}
         container={dialogContainer?.current}
         onInteractOutside={(e) => {

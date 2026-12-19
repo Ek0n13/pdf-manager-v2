@@ -77,7 +77,7 @@ function RightPanel({
   // Fill the parent's available height before applying size containment to the viewport.
   return (
     <div className="min-h-0 w-full flex-1 flex flex-col">
-      <div className="shrink-0 m-1 p-2 border-2 rounded-md text-center text-lg font-bold bg-gray-50">
+      <div className="shrink-0 m-1 p-2 border-2 rounded-md text-center text-lg font-bold bg-zinc-50">
         <pre dir="rtl" className="truncate">
           <bdi dir="ltr">{parentDir}</bdi>
         </pre>

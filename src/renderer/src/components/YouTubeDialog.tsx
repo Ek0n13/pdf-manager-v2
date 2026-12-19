@@ -141,7 +141,7 @@ function YouTubeDialog({
               aria-modal="true"
               aria-label="YouTube player"
               tabIndex={-1}
-              className={`animate-in zoom-in-95 flex max-h-[95%] flex-col overflow-hidden rounded-lg border bg-gray-200 shadow-lg outline-none ${
+              className={`animate-in zoom-in-95 flex max-h-[95%] flex-col overflow-hidden rounded-lg border bg-zinc-200 shadow-lg outline-none ${
                 selected ? 'w-[min(94%,150vh,64rem)]' : 'h-[min(84%,40rem)] w-[min(94%,29rem)]'
               }`}
             >
@@ -165,7 +165,7 @@ function YouTubeDialog({
                       type="button"
                       title="Hide the player and keep playing"
                       aria-label="Minimize YouTube player"
-                      className="flex h-full w-12 cursor-pointer items-center justify-center hover:bg-gray-300"
+                      className="flex h-full w-12 cursor-pointer items-center justify-center hover:bg-zinc-300"
                       onClick={() => setOpen(false)}
                     >
                       <Minus size={18} />
@@ -193,7 +193,7 @@ function YouTubeDialog({
               ) : (
                 <div className="flex min-h-0 flex-1 flex-col bg-white">
                   {query && (
-                    <div className="shrink-0 border-b border-gray-200 px-4 py-3">
+                    <div className="shrink-0 border-b border-zinc-200 px-4 py-3">
                       <button
                         type="button"
                         role="link"
@@ -228,17 +228,17 @@ function YouTubeDialog({
                       </button>
                     </div>
                   ) : (
-                    <div className="divide-y divide-gray-200 overflow-y-auto">
+                    <div className="divide-y divide-zinc-200 overflow-y-auto">
                       {result.videos.map((video) => (
                         <button
                           key={video.id}
                           type="button"
-                          className="flex w-full cursor-pointer items-center gap-3 p-3 text-left hover:bg-blue-50 focus-visible:-outline-offset-2"
+                          className="flex w-full cursor-pointer items-center gap-3 p-3 text-left hover:bg-zinc-100 focus-visible:-outline-offset-2"
                           onClick={() => setSelected(video)}
                         >
                           <span className="relative w-32 shrink-0">
                             <img
-                              className="aspect-video w-full rounded bg-gray-200 object-cover"
+                              className="aspect-video w-full rounded bg-zinc-200 object-cover"
                               alt=""
                               src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
                             />
@@ -252,7 +252,7 @@ function YouTubeDialog({
                             <span className="line-clamp-2 text-sm font-medium" title={video.title}>
                               {video.title}
                             </span>
-                            <span className="mt-1 block truncate text-sm text-gray-600">
+                            <span className="mt-1 block truncate text-sm text-zinc-600">
                               {video.channel}
                             </span>
                           </span>

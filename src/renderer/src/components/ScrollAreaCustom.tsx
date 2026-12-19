@@ -18,7 +18,7 @@ function ScrollAreaCustom({
         className={`
         h-full
         **:data-[slot=scroll-area-scrollbar]:rounded-md
-        **:data-[slot=scroll-area-scrollbar]:bg-gray-300
+        **:data-[slot=scroll-area-scrollbar]:bg-zinc-300
         **:data-[slot=scroll-area-thumb]:bg-black
       `}
       >

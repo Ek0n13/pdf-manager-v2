@@ -27,7 +27,7 @@ function RenameFunc({
     <>
       <ContextMenuCustom label={dirs.path}>
         <ContextMenuItem
-          className="hover:bg-gray-100"
+          className="hover:bg-zinc-100"
           onClick={() => {
             setRenameDialogOpen(true)
           }}
@@ -43,7 +43,7 @@ function RenameFunc({
           setCurrentNewName(oldName)
         }}
       >
-        <DialogContent className="bg-gray-200">
+        <DialogContent className="bg-zinc-200">
           <DialogHeader className="overflow-hidden text-ellipsis line-clamp-2">
             <DialogTitle className="text-ellipsis line-clamp-2">{`Rename File: ${dirs.path}`}</DialogTitle>
           </DialogHeader>

@@ -45,10 +45,10 @@ function App(): React.JSX.Element {
     setCurrentPdfList(list)
   }, [currentPdfDirectory])
 
-  const stdContainerClasses = 'h-full p-2 flex flex-col bg-gray-300 shadow-md ring-1 min-w-0'
+  const stdContainerClasses = 'h-full p-2 flex flex-col bg-zinc-300 shadow-md ring-1 min-w-0'
   const stdBtnClasses = 'cursor-pointer flex-1 not-lg:py-6 bg-black text-white whitespace-normal'
   return (
-    <div className="h-screen flex flex-col bg-gray-100">
+    <div className="h-screen flex flex-col bg-zinc-100">
       <TitleBar />
       <div
         ref={nonTitleBarArea}
@@ -73,7 +73,7 @@ function App(): React.JSX.Element {
             </div>
             {currentParentDirectory && (
               <div className="min-h-0 w-full flex-1 flex flex-col">
-                <pre className="m-1 p-2 border-2 rounded-md text-center text-lg font-bold line-clamp-1 bg-gray-50">{`Current Folder: ${window.api.basename(
+                <pre className="m-1 p-2 border-2 rounded-md text-center text-lg font-bold line-clamp-1 bg-zinc-50">{`Current Folder: ${window.api.basename(
                   currentParentDirectory
                 )}`}</pre>
                 <ScrollAreaCustom className="h-full w-full p-2 flex-1 overflow-hidden">
