@@ -7,9 +7,11 @@ import { useCallback, useMemo, useState } from 'react'
 
 function RenameFunc({
   dirs,
+  disabled,
   reloadPdfList
 }: {
   dirs: PathFullPath
+  disabled?: boolean
   reloadPdfList: () => Promise<void>
 }): React.JSX.Element {
   const oldName = useMemo<string>(() => dirs.path.replace(/\.pdf$/, ''), [dirs])
@@ -27,6 +29,7 @@ function RenameFunc({
     <>
       <ContextMenuCustom label={dirs.path}>
         <ContextMenuItem
+          disabled={disabled}
           className="hover:bg-zinc-100"
           onClick={() => {
             setRenameDialogOpen(true)
